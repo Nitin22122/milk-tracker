@@ -1,11 +1,19 @@
 import { useState } from "react";
 
 function AddMilk() {
-  const today =
-    new Date().toISOString().split("T")[0];
+  const today = new Date().toISOString().split("T")[0];
 
-  const [date, setDate] = useState(today);
-  const [milk, setMilk] = useState("");
+  const editData = JSON.parse(
+    localStorage.getItem("editData")
+  );
+
+  const [date, setDate] = useState(
+    editData?.date || today
+  );
+
+  const [milk, setMilk] = useState(
+    editData?.quantity ?? ""
+  );
 
   const saveMilk = () => {
     if (milk === "") return;
@@ -15,14 +23,26 @@ function AddMilk() {
         localStorage.getItem("milkRecords")
       ) || [];
 
-    records.push({
+    const editIndex =
+      localStorage.getItem("editIndex");
+
+    const newRecord = {
       date,
       quantity: Number(milk),
       status:
         Number(milk) === 0
           ? "Absent"
           : "Present",
-    });
+    };
+
+    if (editIndex !== null) {
+      records[editIndex] = newRecord;
+
+      localStorage.removeItem("editData");
+      localStorage.removeItem("editIndex");
+    } else {
+      records.push(newRecord);
+    }
 
     localStorage.setItem(
       "milkRecords",
@@ -35,7 +55,9 @@ function AddMilk() {
   return (
     <div className="bg-white rounded-xl shadow p-6">
       <h2 className="text-2xl font-bold mb-6">
-        Add Daily Milk Record
+        {editData
+          ? "Edit Milk Record"
+          : "Add Daily Milk Record"}
       </h2>
 
       <div className="grid md:grid-cols-2 gap-4">
@@ -75,7 +97,9 @@ function AddMilk() {
         onClick={saveMilk}
         className="mt-5 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold"
       >
-        Save Record
+        {editData
+          ? "Update Record"
+          : "Save Record"}
       </button>
     </div>
   );
